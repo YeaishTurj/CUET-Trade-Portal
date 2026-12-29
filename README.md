@@ -20,33 +20,62 @@ Buy and sell new arrivals, bid on pre-owned items, manage orders, and upload pro
 
 ## Table of Contents
 
-- [Overview](#overview)
-- [Features](#features)
+- [What Problem It Solves](#what-problem-it-solves)
+- [Main Workflow](#main-workflow)
+- [Key Features & Roles](#key-features--roles)
 - [Demo & Screenshots](#demo--screenshots)
-- [Tech Stack](#tech-stack)
-- [Project Structure](#project-structure)
+- [Architecture & Tech Stack](#architecture--tech-stack)
+- [Repository Structure](#repository-structure)
 - [API Reference](#api-reference)
 - [Getting Started](#getting-started)
+- [Available Scripts & Verification](#available-scripts--verification)
 - [Deployment](#deployment)
+- [Security Notes](#security-notes)
 - [Author](#author)
 
 ---
 
-## Overview
+## What Problem It Solves
 
-CUET Trade Portal is a full-stack marketplace built for the Chittagong University of Engineering & Technology (CUET) campus community. Students sign up with their official `@student.cuet.ac.bd` / `@cuet.ac.bd` email address to browse new products, list items across multiple categories, bid on auction-style pre-owned listings, and track orders through a unified dashboard.
+Campus buying and selling over scattered social media groups lacks trust, structured listings, and fair bidding. CUET Trade Portal replaces ad-hoc posts with a single campus-verified marketplace built on three pillars:
+
+1. **Verified Campus Access**: Account registration restricts access to official `@student.cuet.ac.bd` and `@cuet.ac.bd` email addresses.
+2. **Structured Auctions & Carts**: Supports both direct-purchase new arrivals and time-bound pre-owned bidding with winner selection.
+3. **Ownership-Checked Backend**: Listings, bids, uploads, and order status updates are enforced through authenticated Express routes and JWT cookies.
 
 ---
 
-## Features
+## Main Workflow
 
-- **CUET Email Authentication:** Registration and login enforce CUET email validation, issuing JWTs stored in `httpOnly` cookies (`secure` and `sameSite: "none"` in production, `sameSite: "lax"` locally).
-- **New Arrivals & Categories:** Browse and post Fashion, Electronics, Digital Subscriptions, and Miscellaneous items.
-- **Pre-Owned Auctions & Bidding:** Time-bound pre-owned listings where buyers can place or remove bids and sellers can select or remove the winning bid.
-- **Shopping Cart & Orders:** Persistent cart backed by MongoDB, delivery option selection (pickup / home delivery), order confirmation, and separate buyer & seller order views with ownership-checked status updates.
-- **Seller Dashboard:** Create, edit, and delete listings, upload product/profile images directly to Cloudinary, and manage incoming bids and orders.
-- **Admin Controls:** Protected endpoints and pages (`verifyToken` + `verifyAdmin`) to view platform stats, manage users/roles, and moderate product listings.
-- **Responsive UI:** Mobile-first layout with a responsive navigation drawer and accessible modal dialogs.
+```text
+CUET Student
+ ↓
+Register / Sign In (@student.cuet.ac.bd)
+ ↓
+Browse New Arrivals or Pre-Owned Auctions
+ ↓
+Add to Cart / Checkout  OR  Place Bid on Pre-Owned Item
+ ↓
+Seller Manages Listings, Bids & Winning Bidder
+ ↓
+Buyer & Seller Track Orders to Completion
+```
+
+---
+
+## Key Features & Roles
+
+### Roles
+- **`USER` (Buyer & Seller)**: Browses listings, manages a persistent MongoDB cart, places orders, bids on pre-owned items, posts products, and handles incoming bids and seller orders.
+- **`ADMIN`**: Views platform statistics, manages user roles and accounts, and moderates product listings via protected admin routes.
+
+### Core Features
+- **CUET Email Auth**: Registration enforces CUET email domains and issues JWTs inside `httpOnly` cookies
+- **Categories & Search**: Fashion, Electronics, Digital Subscriptions, and Miscellaneous listings
+- **Pre-Owned Bidding**: Place/remove bids before expiration; sellers select or remove winning bidders
+- **Cart & Order Tracking**: Persistent cart, pickup/delivery options, and buyer/seller order dashboards
+- **Cloudinary Media Uploads**: Authenticated image uploads for product listings and user profiles
+- **Responsive UI**: Mobile-first interface with a collapsible navigation drawer and accessible modal dialogs
 
 ---
 
@@ -58,64 +87,68 @@ CUET Trade Portal is a full-stack marketplace built for the Chittagong Universit
 
 ---
 
-## Tech Stack
+## Architecture & Tech Stack
+
+- **Frontend**: React 19 + Vite 7 SPA using Redux Toolkit / RTK Query for state and API caching, React Router 7, and Tailwind CSS v4.
+- **Backend**: Express 5 REST API with Mongoose ODM connecting to MongoDB and Multer + Cloudinary for media storage.
+- **Auth & Cookies**: Cross-domain `httpOnly` JWT cookies (`sameSite: "none"` + `secure` in production; `sameSite: "lax"` in development) with `trust proxy` enabled.
 
 ### Frontend (`mern/frontend`)
 
-| Technology      | Version | Purpose                           |
-| --------------- | ------- | --------------------------------- |
-| React           | 19.1    | UI rendering                      |
-| Vite            | 7.0     | Build tool & dev server           |
-| Redux Toolkit   | 2.8     | State management & RTK Query APIs |
-| React Router    | 7.6     | Client-side routing               |
-| Tailwind CSS    | v4      | Utility-first styling             |
-| Swiper          | 11.2    | Hero & product carousels          |
+| Technology    | Version | Purpose                           |
+| ------------- | ------- | --------------------------------- |
+| React         | 19.1    | UI rendering                      |
+| Vite          | 7.0     | Build tool & dev server           |
+| Redux Toolkit | 2.8     | State management & RTK Query APIs |
+| React Router  | 7.6     | Client-side routing               |
+| Tailwind CSS  | v4      | Utility-first styling             |
+| Swiper        | 11.2    | Hero & product carousels          |
 
 ### Backend (`mern/backend`)
 
-| Technology   | Version | Purpose                           |
-| ------------ | ------- | --------------------------------- |
-| Node.js      | 18+     | Runtime environment               |
-| Express      | 5.1     | REST API framework                |
-| MongoDB      | —       | Document database                 |
-| Mongoose     | 8.16    | ODM & schema modeling             |
-| JWT & bcrypt | —       | Auth cookies & password hashing   |
-| Multer       | 2.0     | Multipart file uploads            |
-| Cloudinary   | 2.7     | Cloud image storage               |
+| Technology   | Version | Purpose                         |
+| ------------ | ------- | ------------------------------- |
+| Node.js      | 18+     | Runtime environment             |
+| Express      | 5.1     | REST API framework              |
+| MongoDB      | —       | Document database               |
+| Mongoose     | 8.16    | ODM & schema modeling           |
+| JWT & bcrypt | —       | Auth cookies & password hashing |
+| Multer       | 2.0     | Multipart file uploads          |
+| Cloudinary   | 2.7     | Cloud image storage             |
 
 ---
 
-## Project Structure
+## Repository Structure
 
 ```text
 CUET-Trade-Lost-Found-Portal/
 ├── mern/
-│   ├── package.json              # Convenience scripts (concurrently)
+│   ├── package.json                  # Convenience scripts (concurrently)
 │   ├── backend/
-│   │   ├── index.js              # Express app, CORS, health check, MongoDB connect
-│   │   ├── .env.example          # Backend environment variable template
+│   │   ├── index.js                  # Express app, CORS, health check, MongoDB connect
+│   │   ├── .env.example              # Backend environment variable template
 │   │   ├── package.json
 │   │   └── src/
-│   │       ├── carts/            # Cart model & routes
-│   │       ├── middleware/       # generateToken, verifyToken, verifyAdmin, multer
-│   │       ├── orders/           # Order model & routes
-│   │       ├── products/         # Product model, CRUD & bidding routes
-│   │       ├── stats/            # Admin statistics route
-│   │       ├── uploads/          # Authenticated Cloudinary image upload route
-│   │       ├── users/            # User model, auth & admin user routes
-│   │       └── utils/            # Cloudinary helper
+│   │       ├── carts/                # Cart model & routes
+│   │       ├── middleware/           # generateToken, verifyToken, verifyAdmin, multer
+│   │       ├── orders/               # Order model & routes
+│   │       ├── products/             # Product model, CRUD & bidding routes
+│   │       ├── stats/                # Admin statistics route
+│   │       ├── uploads/              # Authenticated Cloudinary upload route
+│   │       ├── users/                # User model, auth & admin user routes
+│   │       └── utils/                # Cloudinary helper
 │   └── frontend/
 │       ├── index.html
-│       ├── vercel.json           # SPA rewrite rules for Vercel
-│       ├── .env.example          # Frontend environment variable template
+│       ├── vercel.json               # SPA rewrite rules for Vercel
+│       ├── .env.example              # Frontend environment variable template
 │       ├── package.json
 │       └── src/
-│           ├── App.jsx           # Layout shell & session hydration
-│           ├── components/       # Navbar, Footer, AuthModal, CartModal, cards
-│           ├── pages/            # Marketplace, posting, bidding, orders & admin pages
-│           ├── redux/            # Store, auth/cart slices, RTK Query APIs
-│           ├── routers/          # React Router configuration
-│           └── utils/            # baseURL, authUtils, cloudinary upload helper
+│           ├── App.jsx               # Layout shell & session hydration
+│           ├── components/           # Navbar, Footer, AuthModal, CartModal, cards
+│           ├── pages/                # Marketplace, posting, bidding, orders & admin pages
+│           ├── redux/                # Store, auth/cart slices, RTK Query APIs
+│           ├── routers/              # React Router configuration
+│           └── utils/                # baseURL, authUtils, cloudinary upload helper
 └── README.md
 ```
 
@@ -123,7 +156,7 @@ CUET-Trade-Lost-Found-Portal/
 
 ## API Reference
 
-Base URL: `http://localhost:5000` (all protected routes require the `httpOnly` JWT `token` cookie)
+Base URL: `http://localhost:5000` (protected routes require the `httpOnly` JWT `token` cookie)
 
 ### Health
 - `GET /` — Backend status message
@@ -131,66 +164,55 @@ Base URL: `http://localhost:5000` (all protected routes require the `httpOnly` J
 
 ### Auth & Users — `/api/auth`
 - `POST /api/auth/signup` — Register with CUET email (sets `token` cookie)
-- `POST /api/auth/signin` — Sign in (sets `token` cookie)
-- `POST /api/auth/signout` — Clear `token` cookie
-- `GET /api/auth/me` — Get current user profile _(auth)_
-- `PATCH /api/auth/edit-profile` — Update current user profile _(auth)_
-- `GET /api/auth/my-bids/:id` — Get current user's bids _(auth, self only)_
-- `GET /api/auth/stats` — Platform counts _(auth, admin)_
-- `GET /api/auth/users` — List all users _(auth, admin)_
-- `GET /api/auth/users/:id` — Get user by ID
-- `PUT /api/auth/users/:id` — Update user role _(auth, admin)_
-- `DELETE /api/auth/users/:id` — Delete user _(auth, admin)_
+- `POST /api/auth/signin` · `POST /api/auth/signout`
+- `GET /api/auth/me` · `PATCH /api/auth/edit-profile` _(auth)_
+- `GET /api/auth/my-bids/:id` _(auth, self only)_
+- `GET /api/auth/stats` · `GET /api/auth/users` · `PUT /api/auth/users/:id` · `DELETE /api/auth/users/:id` _(auth, admin)_
+- `GET /api/auth/users/:id`
 
 ### Products & Bidding — `/api/products`
-- `GET /api/products` — List products (supports `?category=` and `?postedBy=`)
-- `GET /api/products/:id` — Get single product details
-- `POST /api/products/create-product` — Create listing _(auth)_
-- `PATCH /api/products/update-product/:id` — Update listing _(auth, owner)_
-- `DELETE /api/products/:id` — Delete listing _(auth, owner or admin)_
-- `POST /api/products/place-bid/:id` — Place or update bid on pre-owned item _(auth)_
-- `POST /api/products/remove-bid/:id` — Remove own bid before expiration _(auth)_
-- `PATCH /api/products/select-winner/:id` — Select winning bid _(auth, owner)_
-- `PATCH /api/products/remove-winner/:id` — Remove winning bid _(auth, owner)_
+- `GET /api/products` (supports `?category=` and `?postedBy=`) · `GET /api/products/:id`
+- `POST /api/products/create-product` _(auth)_
+- `PATCH /api/products/update-product/:id` _(auth, owner)_ · `DELETE /api/products/:id` _(auth, owner or admin)_
+- `POST /api/products/place-bid/:id` · `POST /api/products/remove-bid/:id` _(auth)_
+- `PATCH /api/products/select-winner/:id` · `PATCH /api/products/remove-winner/:id` _(auth, owner)_
 
 ### Cart — `/api/cart`
-- `GET /api/cart` — Get current user's cart _(auth)_
-- `POST /api/cart/add` — Add item to cart _(auth)_
-- `PATCH /api/cart/update` — Update item quantity _(auth)_
-- `DELETE /api/cart/remove/:productId` — Remove item _(auth)_
-- `DELETE /api/cart/clear` — Empty cart _(auth)_
+- `GET /api/cart` · `POST /api/cart/add` · `PATCH /api/cart/update` · `DELETE /api/cart/remove/:productId` · `DELETE /api/cart/clear` _(auth)_
 
 ### Orders — `/api/orders`
-- `POST /api/orders/create-order` — Place an order _(auth)_
-- `GET /api/orders/user-orders` — Buyer's orders _(auth)_
-- `GET /api/orders/seller-orders` — Seller's incoming orders _(auth)_
-- `PATCH /api/orders/update-order/:orderId` — Update order status _(auth, buyer/seller/admin)_
+- `POST /api/orders/create-order` · `GET /api/orders/user-orders` · `GET /api/orders/seller-orders` _(auth)_
+- `PATCH /api/orders/update-order/:orderId` _(auth, buyer/seller/admin)_
 
 ### Uploads — `/api/upload`
-- `POST /api/upload/image` — Upload product or profile image to Cloudinary _(auth)_
+- `POST /api/upload/image` — Upload image to Cloudinary _(auth)_
 
 ---
 
 ## Getting Started
 
 ### Prerequisites
-- Node.js 18+
-- MongoDB Atlas cluster (or local MongoDB instance)
-- [Cloudinary](https://cloudinary.com/) account for image uploads
+- **Node.js** 18+
+- **MongoDB Atlas** cluster (or local MongoDB instance)
+- A [Cloudinary](https://cloudinary.com/) account for image uploads
 
 ### 1. Clone the Repository
+
 ```bash
 git clone https://github.com/YeaishTurj/CUET-Trade-Portal.git
 cd CUET-Trade-Portal
 ```
 
 ### 2. Configure Backend (`mern/backend`)
+
 ```bash
 cd mern/backend
 npm install
 cp .env.example .env
 ```
-Update `mern/backend/.env` with your credentials:
+
+Update `mern/backend/.env`:
+
 ```env
 PORT=5000
 NODE_ENV=development
@@ -201,27 +223,46 @@ CLOUDINARY_CLOUD_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
 ```
+
 Start the backend:
+
 ```bash
 npm run start:dev
 ```
 
 ### 3. Configure Frontend (`mern/frontend`)
+
 ```bash
 cd ../frontend
 npm install
 cp .env.example .env
 ```
-`mern/frontend/.env`:
+
+Set `mern/frontend/.env`:
+
 ```env
 VITE_API_URL=http://localhost:5000
 ```
+
 Start the frontend:
+
 ```bash
 npm run dev
 ```
 
 Open [http://localhost:5173](http://localhost:5173) (backend runs on [http://localhost:5000](http://localhost:5000)).
+
+---
+
+## Available Scripts & Verification
+
+| Command                                | Description                                         |
+| -------------------------------------- | --------------------------------------------------- |
+| `cd mern/backend && npm run start:dev` | Start backend API with hot reload                   |
+| `cd mern/backend && npm start`         | Start production backend server (`node index.js`)   |
+| `cd mern/frontend && npm run dev`      | Start frontend Vite dev server                      |
+| `cd mern/frontend && npm run lint`     | Run ESLint across frontend source files             |
+| `cd mern/frontend && npm run build`    | Build production frontend bundle (`dist`)           |
 
 ---
 
@@ -232,7 +273,7 @@ Open [http://localhost:5173](http://localhost:5173) (backend runs on [http://loc
 - **Build Command:** `npm install`
 - **Start Command:** `npm start` (`node index.js`)
 - **Health Check Path:** `/api/health`
-- **Environment Variables:** `NODE_ENV=production`, `DB_URL`, `JWT_SECRET_KEY`, `CORS_ORIGIN=https://<your-frontend>.vercel.app` (comma-separated origins supported), `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`.
+- **Environment Variables:** `NODE_ENV=production`, `DB_URL`, `JWT_SECRET_KEY`, `CORS_ORIGIN=https://<your-frontend>.vercel.app`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`.
 
 ### Frontend (`mern/frontend`) — Vercel
 - **Root Directory:** `mern/frontend` (includes `vercel.json` for SPA route rewrites)
@@ -242,6 +283,22 @@ Open [http://localhost:5173](http://localhost:5173) (backend runs on [http://loc
 
 ---
 
+## Security Notes
+
+- **Secret Protection**: Never commit `.env` files, MongoDB URIs, `JWT_SECRET_KEY`, or Cloudinary secrets.
+- **Role & Ownership Enforcement**: Admin endpoints require both `verifyToken` and `verifyAdmin`; product edits/deletes, bid winner selection, image uploads, and order status updates enforce authentication and ownership checks server-side.
+- **CORS & Cookie Boundaries**: Origins are validated against `CORS_ORIGIN`/`CLIENT_URL` allowlists with `httpOnly` cookie authentication.
+
+---
+
 ## Author
 
 **Yeaish Turj**
+
+---
+
+<div align="center">
+
+Built with React · Redux Toolkit · Express · MongoDB · Tailwind CSS
+
+</div>
