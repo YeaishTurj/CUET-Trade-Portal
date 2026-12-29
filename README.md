@@ -85,7 +85,7 @@ Quick preview:
 
 ![CUET Trade Portal Demo](docs/demo.gif)
 
-**Full Walkthrough Video:** [Watch Full Walkthrough (MP4)](./cuet_trade_portal_walkthrough.mp4) _(1280×720, 30 fps, ~80s)_
+**Full Walkthrough Video:** [Watch Full Walkthrough (MP4)](./cuet_trade_portal_walkthrough.mp4) _(1280×720, 30 fps, ~49s)_
 
 ---
 
