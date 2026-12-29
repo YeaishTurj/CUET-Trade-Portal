@@ -81,9 +81,11 @@ Buyer & Seller Track Orders to Completion
 
 ## Demo & Screenshots
 
-> **Live Demo:** _Coming soon — add your deployed Vercel URL here._
+Quick preview:
 
-> **Video Walkthrough:** _Add your demo video link or screenshots here._
+![CUET Trade Portal Demo](docs/demo.gif)
+
+**Full Walkthrough Video:** [Watch Full Walkthrough (MP4)](./cuet_trade_portal_walkthrough.mp4) _(1280×720, 30 fps, ~80s)_
 
 ---
 
