@@ -5,9 +5,10 @@ import {
   FiShoppingCart,
   FiUser,
   FiArchive,
-  FiHeart,
   FiChevronDown,
   FiChevronUp,
+  FiMenu,
+  FiX,
 } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -27,12 +28,13 @@ const navLinks = [
 ];
 
 const dropdownLinks = [
-  { to: "/profile", text: "My Profile", icon: <FiUser className="mr-3" /> },
+  { to: "/dashboard/profile", text: "My Profile", icon: <FiUser className="mr-3" /> },
   { to: "/orders", text: "Orders", icon: <FiArchive className="mr-3" /> },
 ];
 
 const Navbar = () => {
   const [signInDropdown, setSignInDropDownOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const dropdownRef = useRef(null);
 
@@ -47,8 +49,6 @@ const Navbar = () => {
   const [authModalType, setAuthModalType] = useState(null); // 'signin' or 'signup'
 
   const [user, setUser] = useState(null); // State to store user data
-
-  const [loadingUser, setLoadingUser] = useState(true);
 
   // const handleReload = () => {
   //   sessionStorage.setItem("reloaded", "true");
@@ -76,24 +76,12 @@ const Navbar = () => {
       }
     } catch (err) {
       console.log("error fetching user data:", err);
-    } finally {
-      setLoadingUser(false); // Always end loading
     }
   };
 
   useEffect(() => {
     fetchUser(); // Fetch user data on component mount
   }, []);
-
-  useEffect(() => {
-    if (!loadingUser) {
-      if (!user) {
-        setAuthModalType("signin");
-      } else {
-        setAuthModalType(null);
-      }
-    }
-  }, [user, loadingUser]);
 
   // useEffect(() => {
   //   if (!loadingUser) {
@@ -234,7 +222,9 @@ const Navbar = () => {
             />
 
             <button
+              type="button"
               onClick={handleCartToggle}
+              aria-label="Open shopping cart"
               className="flex items-center text-gray-700 hover:text-blue-600 font-semibold text-base cursor-pointer "
             >
               <FiShoppingCart className="mr-2 text-xl" />
@@ -288,6 +278,7 @@ const Navbar = () => {
               ) : (
                 <button
                   type="button"
+                  aria-label="Sign in"
                   aria-haspopup="true"
                   aria-expanded={signInDropdown}
                   tabIndex={0}
@@ -330,8 +321,49 @@ const Navbar = () => {
                 </div>
               )}
             </div>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={mobileMenuOpen}
+              className="lg:hidden p-2 rounded-md text-gray-700 hover:text-blue-600 hover:bg-blue-50 transition-colors cursor-pointer"
+            >
+              {mobileMenuOpen ? (
+                <FiX className="text-2xl" />
+              ) : (
+                <FiMenu className="text-2xl" />
+              )}
+            </button>
           </div>
         </div>
+
+        {/* Mobile Navigation Drawer */}
+        {mobileMenuOpen && (
+          <nav
+            aria-label="Mobile navigation"
+            className="lg:hidden border-t border-gray-100 py-3 flex flex-col space-y-1"
+          >
+            {navLinks.map((link) => (
+              <Link
+                key={link.to}
+                to={link.to}
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-2.5 rounded-md text-gray-700 hover:text-blue-600 hover:bg-blue-50 font-semibold text-base"
+              >
+                {link.text}
+              </Link>
+            ))}
+            <Link
+              to="/become-seller"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center px-3 py-2.5 rounded-md text-gray-700 hover:text-blue-600 hover:bg-blue-50 font-semibold text-base"
+            >
+              <FiArchive className="mr-2" />
+              Become A Seller
+            </Link>
+          </nav>
+        )}
       </div>
       {isCartOpen && (
         <CartModal

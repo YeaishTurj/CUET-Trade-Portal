@@ -3,10 +3,11 @@ const app = express();
 const port = process.env.PORT || 5000;
 const mongoose = require("mongoose");
 require("dotenv").config();
-var cors = require("cors");
-var cookieParser = require("cookie-parser");
-const bodyParser = require("body-parser");
+const cors = require("cors");
+const cookieParser = require("cookie-parser");
 const cloudinary = require("cloudinary").v2;
+
+app.set("trust proxy", 1);
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -14,11 +15,32 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
+const isProd = process.env.NODE_ENV === "production";
+const rawOrigins =
+  process.env.CORS_ORIGIN ||
+  process.env.CLIENT_URL ||
+  "http://localhost:5173";
+const allowedOrigins = rawOrigins
+  .split(",")
+  .map((o) => o.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
+if (!isProd && !allowedOrigins.includes("http://localhost:5173")) {
+  allowedOrigins.push("http://localhost:5173");
+}
+
 app.use(express.json({ limit: "25mb" }));
 
 app.use(
   cors({
-    origin: "http://localhost:5173", // ✅ no trailing slash!
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true);
+      const normalized = origin.replace(/\/+$/, "");
+      if (allowedOrigins.includes(normalized)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`Origin ${origin} not allowed by CORS`));
+    },
     credentials: true,
   })
 );
@@ -26,18 +48,22 @@ app.use(
 app.use(
   express.urlencoded({
     limit: "25mb",
+    extended: true,
   })
 );
 
 app.use(cookieParser());
 
-app.use(bodyParser.json());
+app.get("/", (req, res) => {
+  res.send("CUET Trade Portal Backend is running!");
+});
 
-app.use(
-  bodyParser.urlencoded({
-    extended: true,
-  })
-);
+app.get("/api/health", (req, res) => {
+  res.status(200).json({
+    status: "ok",
+    db: mongoose.connection.readyState === 1 ? "connected" : "disconnected",
+  });
+});
 
 const authRoute = require("./src/users/user.route");
 
@@ -64,14 +90,8 @@ main()
 
 async function main() {
   await mongoose.connect(process.env.DB_URL);
-
-  app.get("/", (req, res) => {
-    res.send("CUET Trade Portal Backend is running!");
-  });
-
-  // use `await mongoose.connect('mongodb://user:password@127.0.0.1:27017/test');` if your database has auth enabled
 }
 
 app.listen(port, () => {
-  console.log(`Example app listening on port ${port}`);
+  console.log(`CUET Trade Portal backend listening on port ${port}`);
 });

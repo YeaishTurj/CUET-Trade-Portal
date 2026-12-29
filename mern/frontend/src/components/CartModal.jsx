@@ -2,7 +2,6 @@ import React, { useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { updateQuantity } from "../redux/features/cart/cartSlice";
 import { removeFromCart } from "../redux/features/cart/cartSlice";
-import { useNavigate } from "react-router-dom";
 
 import {
   FaWindowClose,

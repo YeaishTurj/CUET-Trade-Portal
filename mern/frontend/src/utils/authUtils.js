@@ -5,7 +5,7 @@ export const isTokenExpired = (token) => {
     const decoded = jwt_decode(token);
     const expiry = decoded.exp * 1000; // convert to ms
     return Date.now() > expiry;
-  } catch (error) {
+  } catch {
     return true; // Treat decode errors as expired
   }
 };

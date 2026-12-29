@@ -1,10 +1,10 @@
-import { Outlet, useLocation } from "react-router-dom"; // 🆕 Added useLocation
+import { Outlet } from "react-router-dom";
 import "./App.css";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ScrollToTop from "./components/ScrollToTop";
 import { useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { useGetSignedInUserQuery } from "./redux/features/auth/authApi";
 import { getBaseURL } from "./utils/baseURL";
 import { addToCart } from "./redux/features/cart/cartSlice";
@@ -12,7 +12,6 @@ import { signOut, setUser } from "./redux/features/auth/authSlice";
 
 function App() {
   const dispatch = useDispatch();
-  const location = useLocation(); // 🆕 Track route changes
 
   const { data: user, isError, error } = useGetSignedInUserQuery();
 
@@ -60,22 +59,13 @@ function App() {
     }
   }, [isError, error, dispatch]);
 
-  // 🔁 Refresh on route change — only once
-  useEffect(() => {
-    const alreadyReloaded = sessionStorage.getItem("reloaded");
-    if (!alreadyReloaded) {
-      sessionStorage.setItem("reloaded", "true");
-      window.location.reload();
-    } else {
-      sessionStorage.removeItem("reloaded");
-    }
-  }, [location.pathname]);
-
   return (
-    <div className="bg-gradient-to-r from-blue-50 via-indigo-100 to-blue-50">
+    <div className="min-h-screen flex flex-col bg-gradient-to-r from-blue-50 via-indigo-100 to-blue-50">
       <ScrollToTop />
       <Navbar />
-      <Outlet />
+      <main className="flex-1">
+        <Outlet />
+      </main>
       <Footer />
     </div>
   );

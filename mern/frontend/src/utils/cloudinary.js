@@ -1,4 +1,5 @@
 // This file is used in React (browser-side) to upload images via API
+import { getBaseURL } from "./baseURL";
 
 export const uploadImageToCloudinary = async (file, type = "product") => {
   try {
@@ -6,15 +7,11 @@ export const uploadImageToCloudinary = async (file, type = "product") => {
     formData.append("image", file);
     formData.append("type", type); // "profile" or "product"
 
-    const response = await fetch(
-      `${
-        import.meta.env.VITE_API_URL || "http://localhost:5000"
-      }/api/upload/image`,
-      {
-        method: "POST",
-        body: formData,
-      }
-    );
+    const response = await fetch(`${getBaseURL()}/api/upload/image`, {
+      method: "POST",
+      credentials: "include",
+      body: formData,
+    });
 
     if (!response.ok) {
       const errorText = await response.text();

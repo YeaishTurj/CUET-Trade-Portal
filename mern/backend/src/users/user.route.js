@@ -3,7 +3,16 @@ const router = express.Router();
 const User = require("./user.model");
 const generateToken = require("../middleware/generateToken");
 const verifyToken = require("../middleware/verifyToken");
+const verifyAdmin = require("../middleware/verifyAdmin");
 const Product = require("../products/products.model");
+
+const isProd = process.env.NODE_ENV === "production";
+const cookieOptions = {
+  httpOnly: true,
+  secure: isProd,
+  sameSite: isProd ? "none" : "lax",
+  path: "/",
+};
 
 // Sign Up Endpoint
 router.post("/signup", async (req, res) => {
@@ -39,11 +48,7 @@ router.post("/signup", async (req, res) => {
 
     const token = await generateToken(user._id);
 
-    res.cookie("token", token, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "None",
-    });
+    res.cookie("token", token, cookieOptions);
 
     res.status(201).json({
       message: "User signed up successfully",
@@ -93,11 +98,7 @@ router.post("/signin", async (req, res) => {
 
     const token = await generateToken(user._id);
 
-    res.cookie("token", token, {
-      // httpOnly: true,
-      secure: true,
-      sameSite: "None",
-    });
+    res.cookie("token", token, cookieOptions);
 
     res.status(200).send({
       message: "User signed in successfully",
@@ -119,7 +120,7 @@ router.post("/signin", async (req, res) => {
 
 // Sign Out Endpoint
 router.post("/signout", (req, res) => {
-  res.clearCookie("token");
+  res.clearCookie("token", cookieOptions);
   res.status(200).send({ message: "User signed out successfully" });
 });
 
@@ -139,22 +140,22 @@ router.get("/me", verifyToken, async (req, res) => {
 });
 
 // Delete User Endpoint
-router.delete("/users/:id", async (req, res) => {
+router.delete("/users/:id", verifyToken, verifyAdmin, async (req, res) => {
   try {
     const { id } = req.params;
     const user = await User.findByIdAndDelete(id);
     if (!user) {
-      return res.status(200).send({ message: "User not found" });
+      return res.status(404).send({ message: "User not found" });
     }
     return res.status(200).send({ message: "User deleted successfully" });
-  } catch {
+  } catch (error) {
     console.error("Error deleting user:", error);
     res.status(500).send({ message: "Internal server error" });
   }
 });
 
 // Get All Users Endpoint
-router.get("/users", async (req, res) => {
+router.get("/users", verifyToken, verifyAdmin, async (req, res) => {
   try {
     const users = await User.find()
       .select(
@@ -169,7 +170,7 @@ router.get("/users", async (req, res) => {
 });
 
 // Update User Role Endpoint
-router.put("/users/:id", async (req, res) => {
+router.put("/users/:id", verifyToken, verifyAdmin, async (req, res) => {
   try {
     const { id } = req.params;
     const { role } = req.body;

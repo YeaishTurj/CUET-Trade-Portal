@@ -5,7 +5,7 @@ const loadUserFromLocalStorage = () => {
     const serializedState = localStorage.getItem("user");
     if (serializedState == null) return { user: null };
     return { user: JSON.parse(serializedState) };
-  } catch (error) {
+  } catch {
     return { user: null };
   }
 };

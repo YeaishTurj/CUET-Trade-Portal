@@ -2,11 +2,12 @@ const express = require("express");
 const router = express.Router();
 const multer = require("multer");
 const { v2: cloudinary } = require("cloudinary");
+const verifyToken = require("../middleware/verifyToken");
 
 const storage = multer.memoryStorage();
 const upload = multer({ storage });
 
-router.post("/image", upload.single("image"), async (req, res) => {
+router.post("/image", verifyToken, upload.single("image"), async (req, res) => {
   try {
     const file = req.file;
 

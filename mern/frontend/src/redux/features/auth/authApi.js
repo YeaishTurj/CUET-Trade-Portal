@@ -1,6 +1,5 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { getBaseURL } from "../../../utils/baseURL";
-import { signOut } from "./authSlice";
 
 const authApi = createApi({
   reducerPath: "authApi",
@@ -36,7 +35,7 @@ const authApi = createApi({
         method: "GET",
       }),
       refetchOnMount: true,
-      invaliddatesTags: ["User"],
+      providesTags: ["Users"],
     }),
     deleteUser: builder.mutation({
       query: (userId) => ({
@@ -48,8 +47,8 @@ const authApi = createApi({
     updateUserRole: builder.mutation({
       query: ({ userId, role }) => ({
         url: `/users/${userId}`,
-        method: "PATCH",
-        body: { PUT },
+        method: "PUT",
+        body: { role },
       }),
       refetchOnMount: true,
       invalidatesTags: ["Users"],
