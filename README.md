@@ -81,11 +81,54 @@ Buyer & Seller Track Orders to Completion
 
 ## Demo & Screenshots
 
-Quick preview:
+Click the preview below to watch the full **1080p HD walkthrough (`51s`)** covering browsing, CUET email sign-in, cart management, pre-owned auctions, and the seller dashboard.
 
-![CUET Trade Portal Demo](docs/demo.gif)
+<div align="center">
+  <a href="cuet_trade_portal_walkthrough.mp4">
+    <img src="docs/demo.gif" alt="CUET Trade Portal End-to-End Product Walkthrough Preview" width="900" />
+  </a>
+  <p>
+    <a href="cuet_trade_portal_walkthrough.mp4"><strong>▶️ Watch Full 1080p HD Walkthrough (51s MP4)</strong></a>
+  </p>
+</div>
 
-**Full Walkthrough Video:** [Watch Full Walkthrough (MP4)](./cuet_trade_portal_walkthrough.mp4) _(1280×720, 30 fps, ~49s)_
+<details>
+<summary><strong>📸 View Key Screenshots</strong></summary>
+
+<br />
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/assets/screen-home.png" alt="CUET Trade Portal Landing Page and Hero" />
+      <br />
+      <strong>01. Campus Marketplace Home</strong><br />
+      <sub>Hero showcase with quick navigation to New Arrivals & Pre-Owned deals</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/assets/screen-cart.png" alt="Product Details and Persistent Cart Drawer" />
+      <br />
+      <strong>02. Product Details & Cart</strong><br />
+      <sub>Size selection, seller details & persistent MongoDB cart drawer</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/assets/screen-auction.png" alt="Pre-Owned Auction Listing Details" />
+      <br />
+      <strong>03. Pre-Owned Auctions</strong><br />
+      <sub>Auction-enabled second-hand listings with live bidding support</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/assets/screen-dashboard.png" alt="Seller Dashboard Product Management Table" />
+      <br />
+      <strong>04. Seller Product Management</strong><br />
+      <sub>Manage uploaded listings, categories, bid counts & actions</sub>
+    </td>
+  </tr>
+</table>
+
+</details>
 
 ---
 
