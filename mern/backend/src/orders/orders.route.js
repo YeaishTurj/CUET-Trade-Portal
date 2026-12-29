@@ -68,27 +68,6 @@ router.get("/user-orders", verifyToken, async (req, res) => {
   }
 });
 
-// Fetch all orders for the logged-in user
-router.get("/user-orders", verifyToken, async (req, res) => {
-  const userId = req.user._id;
-
-  try {
-    // Fetch orders belonging to the logged-in user
-    const orders = await Order.find({ userId });
-
-    if (!orders || orders.length === 0) {
-      return res.status(404).json({ message: "No orders found." });
-    }
-
-    res.status(200).json({ orders });
-  } catch (err) {
-    console.log("Error fetching orders:", err);
-    res
-      .status(500)
-      .json({ message: "Error fetching orders", error: err.message });
-  }
-});
-
 // Fetch orders for a seller (using sellerId)
 router.get("/seller-orders", verifyToken, async (req, res) => {
   const userId = req.user._id; // Get the seller's ID
@@ -124,6 +103,19 @@ router.patch("/update-order/:orderId", verifyToken, async (req, res) => {
 
     if (!order) {
       return res.status(404).json({ message: "Order not found." });
+    }
+
+    const requesterId = req.user._id.toString();
+    const isBuyer = order.userId.toString() === requesterId;
+    const isSeller = order.products.some(
+      (p) => p.sellerId?.toString() === requesterId
+    );
+    const isAdmin = req.user.role === "admin";
+
+    if (!isBuyer && !isSeller && !isAdmin) {
+      return res
+        .status(403)
+        .json({ message: "Not authorized to update this order." });
     }
 
     order.status = status;

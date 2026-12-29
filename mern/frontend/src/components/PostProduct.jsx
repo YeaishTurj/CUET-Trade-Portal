@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { useCreateProductMutation } from "../redux/features/products/productsApi";
 import { getBaseURL } from "../utils/baseURL";
-import { useSelector } from "react-redux";
 import {
   FiUpload,
   FiImage,
@@ -13,7 +12,6 @@ import {
 } from "react-icons/fi";
 
 const PostProduct = () => {
-  const { user } = useSelector((state) => state.auth);
   const [createProduct, { isLoading }] = useCreateProductMutation();
 
   const [formData, setFormData] = useState({

@@ -11,8 +11,20 @@ function NewArrivalSection() {
     )
     .slice(0, 4); // Preview only 4 items
 
-  if (isLoading) return <div>Loading new arrivals...</div>;
-  if (isError) return <div>Error loading products.</div>;
+  if (isLoading) {
+    return (
+      <div className="text-center py-8 px-4 bg-white/70 rounded-xl border border-blue-100 text-gray-600 max-w-md mx-auto">
+        Loading new arrivals...
+      </div>
+    );
+  }
+  if (isError) {
+    return (
+      <div className="text-center py-8 px-4 bg-white/70 rounded-xl border border-blue-100 text-gray-600 max-w-md mx-auto">
+        Unable to load new arrivals right now. Please try again later.
+      </div>
+    );
+  }
 
   return (
     <ProductCards

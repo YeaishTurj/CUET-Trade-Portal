@@ -94,10 +94,6 @@ const AuthModal = ({ type, onClose }) => {
         password: signInPassword,
       }).unwrap(); // ✅ Must await unwrap()
 
-      localStorage.setItem("token", response.token);
-      document.cookie = `token=${response.token}; path=/; secure; HttpOnly`;
-      console.log("Token set in cookie:", response.token);
-
       const { user } = response;
       dispatch(setUser({ user }));
 
@@ -134,9 +130,6 @@ const AuthModal = ({ type, onClose }) => {
         password: signUpPassword,
       }).unwrap(); // ✅ Get raw data
 
-      localStorage.setItem("token", response.token);
-      document.cookie = `token=${response.token}; path=/; secure; HttpOnly`;
-
       const { user } = response;
 
       dispatch(setUser({ user }));
@@ -164,18 +157,22 @@ const AuthModal = ({ type, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm flex items-center justify-center">
-      <div className="relative w-full max-w-5xl">
+    <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="relative w-full max-w-[1000px] flex justify-center">
         <div
           ref={modalRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={isRegister ? "Sign Up" : "Sign In"}
           className={`containerCSS ${isRegister ? "active" : ""}`}
         >
           <button
-            className="absolute top-4 right-4 text-3xl text-gray-300 hover:text-red-500 transition-colors duration-300 z-50"
+            type="button"
+            className="absolute top-4 right-4 bg-white/90 text-slate-700 hover:bg-red-50 hover:text-red-600 rounded-full p-1.5 shadow-sm transition-colors duration-300 z-50 cursor-pointer"
             onClick={onClose}
             aria-label="Close modal"
           >
-            <FaWindowClose />
+            <FaWindowClose className="text-xl" />
           </button>
 
           {/* Background Shapes */}
@@ -216,7 +213,8 @@ const AuthModal = ({ type, onClose }) => {
                 <label>Password</label>
                 <button
                   type="button"
-                  className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                  aria-label={showSignInPassword ? "Hide password" : "Show password"}
+                  className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 cursor-pointer"
                   onClick={() => setShowSignInPassword(!showSignInPassword)}
                 >
                   {showSignInPassword ? (
@@ -235,8 +233,12 @@ const AuthModal = ({ type, onClose }) => {
                 className="input-box animation"
                 style={{ "--D": 3, "--S": 24 }}
               >
-                <button className="btnCSS" type="submit">
-                  Sign In
+                <button
+                  className="btnCSS"
+                  type="submit"
+                  disabled={signInLoading}
+                >
+                  {signInLoading ? "Signing in..." : "Sign In"}
                 </button>
               </div>
 
@@ -329,7 +331,8 @@ const AuthModal = ({ type, onClose }) => {
                 <label>Password</label>
                 <button
                   type="button"
-                  className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                  aria-label={showSignUpPassword ? "Hide password" : "Show password"}
+                  className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 cursor-pointer"
                   onClick={() => setShowSignUpPassword(!showSignUpPassword)}
                 >
                   {showSignUpPassword ? (
@@ -348,8 +351,12 @@ const AuthModal = ({ type, onClose }) => {
                 className="input-box animation"
                 style={{ "--li": 20, "--S": 3 }}
               >
-                <button className="btnCSS" type="submit">
-                  Sign Up
+                <button
+                  className="btnCSS"
+                  type="submit"
+                  disabled={signUpLoading}
+                >
+                  {signUpLoading ? "Signing up..." : "Sign Up"}
                 </button>
               </div>
 

@@ -8,6 +8,23 @@ const OrderConfirmationPage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [user, setUser] = useState(null);
 
+  useEffect(() => {
+    if (!location.state) return;
+    const fetchUser = async () => {
+      try {
+        const res = await fetch(`${getBaseURL()}/api/auth/me`, {
+          credentials: "include",
+        });
+        const data = await res.json();
+        if (res.ok) setUser(data);
+        else alert("⚠️ Failed to load user data. Please log in.");
+      } catch (err) {
+        console.error("Error fetching user data:", err);
+      }
+    };
+    fetchUser();
+  }, [location.state]);
+
   if (!location.state) {
     return (
       <section className="py-20 min-h-screen">
@@ -30,23 +47,6 @@ const OrderConfirmationPage = () => {
     location.state;
   const deliveryCharge = deliveryOption === "home_delivery" ? 50 : 0;
   const finalTotalPrice = totalPrice + deliveryCharge;
-
-  const fetchUser = async () => {
-    try {
-      const res = await fetch(`${getBaseURL()}/api/auth/me`, {
-        credentials: "include",
-      });
-      const data = await res.json();
-      if (res.ok) setUser(data);
-      else alert("⚠️ Failed to load user data. Please log in.");
-    } catch (err) {
-      console.error("Error fetching user data:", err);
-    }
-  };
-
-  useEffect(() => {
-    fetchUser();
-  }, []);
 
   const handleConfirmOrder = () => {
     setIsSubmitting(true);
